@@ -90,3 +90,48 @@ class VideoInspectResponse(BaseModel):
     valid: bool
     file_ref: str
     metadata: VideoMetadata
+
+
+class ProcessJobRequest(BaseModel):
+    file_path: str = Field(
+        ...,
+        min_length=1,
+        max_length=512,
+        description="Relative video path inside configured upload storage (e.g. uploads/video.mp4).",
+    )
+    project_id: Optional[str] = Field(default=None, max_length=128)
+    user_id: Optional[str] = Field(default=None, max_length=128)
+
+
+class JobSubmissionResponse(BaseModel):
+    job_id: str
+    status: JobStatus
+    processing_mode: ProcessingMode
+    current_stage: JobStage
+    progress: int = Field(ge=0, le=100)
+    workspace_ref: str
+    message: str
+    created_at: datetime
+
+
+class JobStatusResponse(BaseModel):
+    job_id: str
+    project_id: Optional[str] = None
+    user_id: Optional[str] = None
+    processing_mode: ProcessingMode
+    input_video_ref: str
+    status: JobStatus
+    current_stage: JobStage
+    progress: int = Field(ge=0, le=100)
+    created_at: datetime
+    started_at: Optional[datetime] = None
+    completed_at: Optional[datetime] = None
+    error_message: Optional[str] = None
+    cancel_requested: bool
+
+
+class JobCancelResponse(BaseModel):
+    job_id: str
+    status: JobStatus
+    cancel_requested: bool
+    message: str

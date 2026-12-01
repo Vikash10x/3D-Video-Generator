@@ -2,25 +2,42 @@
 FastAPI entrypoint for Video2Reality AI processing service.
 
 Object-to-Mesh and Scene-to-Gaussian-Splat pipelines are intentionally
-separated and will be implemented in Phases 7-9.
+separated. Phase 6 implements video inspection, async JobManager, and
+placeholder job endpoints.
 """
+
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.routers.health import router as health_router
+from app.routers.jobs import router as jobs_router
 from app.routers.videos import router as videos_router
+from app.services.job_manager import JobManager
 
 settings = get_settings()
+
+
+@asynccontextmanager
+async def lifespan(app_instance: FastAPI):
+    manager = JobManager(settings=settings)
+    app_instance.state.job_manager = manager
+    try:
+        yield
+    finally:
+        manager.shutdown(wait=False)
+
 
 app = FastAPI(
     title="Video2Reality AI — Processing Service",
     description=(
-        "Python 3.11 FastAPI service for video frame extraction, COLMAP camera pose "
-        "estimation, Object-to-Mesh (Open3D), and Scene-to-Gaussian-Splatting."
+        "Python 3.11 FastAPI service for video inspection, async job tracking, "
+        "Object-to-Mesh (Open3D), and Scene-to-Gaussian-Splatting."
     ),
-    version="0.2.0",
+    version="0.3.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -33,6 +50,7 @@ app.add_middleware(
 
 app.include_router(health_router)
 app.include_router(videos_router)
+app.include_router(jobs_router)
 
 
 @app.get("/", tags=["Root"])
