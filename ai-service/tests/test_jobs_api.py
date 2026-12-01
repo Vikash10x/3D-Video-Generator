@@ -78,6 +78,7 @@ class TestJobsApi(unittest.TestCase):
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
             patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.object_mesh.reconstruct_object_mesh"),
             patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             while time.monotonic() < deadline:
@@ -107,6 +108,7 @@ class TestJobsApi(unittest.TestCase):
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
             patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.object_mesh.reconstruct_object_mesh"),
             patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             # Path traversal
@@ -138,6 +140,7 @@ class TestJobsApi(unittest.TestCase):
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
             patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.object_mesh.reconstruct_object_mesh"),
             patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             r_obj = self.client.post(
@@ -178,6 +181,7 @@ class TestJobsApi(unittest.TestCase):
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
             patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.object_mesh.reconstruct_object_mesh"),
             patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             self.assertEqual(
@@ -245,6 +249,7 @@ class TestJobsApi(unittest.TestCase):
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
             patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.object_mesh.reconstruct_object_mesh"),
             patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             r3 = self.client.post(
@@ -261,6 +266,7 @@ class TestJobsApi(unittest.TestCase):
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
             patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.object_mesh.reconstruct_object_mesh"),
             patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             c3 = self.client.post(f"/jobs/{job3_id}/cancel", headers=self._headers())

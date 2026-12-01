@@ -291,6 +291,7 @@ class TestVideoFrameExtraction(unittest.TestCase):
         try:
             with (
                 patch("app.pipelines.object_mesh.run_colmap_sfm"),
+                patch("app.pipelines.object_mesh.reconstruct_object_mesh"),
                 patch("app.pipelines.scene_splat.run_colmap_sfm"),
             ):
                 j_obj = manager.submit_job(

@@ -213,6 +213,7 @@ class TestReliabilityAndSecurityAudit(unittest.TestCase):
                 patch("app.routers.jobs.get_settings", return_value=self.settings),
                 patch("app.routers.videos.get_settings", return_value=self.settings),
                 patch("app.pipelines.object_mesh.run_colmap_sfm"),
+                patch("app.pipelines.object_mesh.reconstruct_object_mesh"),
             ):
                 r_ins = client.post(
                     "/videos/inspect",

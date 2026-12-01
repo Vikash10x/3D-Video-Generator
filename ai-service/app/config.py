@@ -83,6 +83,18 @@ class Settings(BaseSettings):
             raise ValueError(f"colmap_camera_model must be one of {sorted(allowed)}")
         return normalized
 
+    # Open3D Object-to-Mesh settings (CPU-first)
+    min_mesh_points: int = Field(default=300, gt=0)
+    max_mesh_points: int = Field(default=150000, gt=0)
+    mesh_poisson_depth: int = Field(default=7, ge=4, le=10)
+    mesh_timeout_seconds: int = Field(default=180, gt=0)
+    mesh_min_linearity_ratio: float = Field(default=0.002, gt=0.0)
+    mesh_degenerate_flatness_ratio: float = Field(default=0.0005, gt=0.0)
+    mesh_acceptable_flatness_ratio: float = Field(default=0.01, gt=0.0)
+    mesh_min_voxel_occupancy: int = Field(default=10, gt=0)
+    mesh_min_dominant_component_ratio: float = Field(default=0.80, gt=0.0, le=1.0)
+    mesh_min_normal_consistency: float = Field(default=0.30, ge=-1.0, le=1.0)
+
     # CORS
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
