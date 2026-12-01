@@ -19,6 +19,13 @@ export type ProjectStatus =
   | 'completed'
   | 'failed';
 
+export type JobStatus =
+  | 'queued'
+  | 'running'
+  | 'completed'
+  | 'failed'
+  | 'cancelled';
+
 export interface DependencyHealth {
   status: string;
   version?: string | null;
@@ -46,30 +53,73 @@ export interface BackendHealthResponse {
   };
 }
 
-export interface ProjectOutputFile {
-  format: 'glb' | 'obj' | 'ply' | 'splat';
-  fileName: string;
-  sizeLabel: string;
+export interface ProjectInputVideo {
+  originalName: string;
+  storedName: string;
+  relativePath: string;
+  mimeType: string;
+  sizeBytes: number;
+  durationSeconds?: number | null;
 }
 
-export interface ProjectItem {
-  id: string;
+export interface ProjectOutputFile {
+  format: string;
+  fileName: string;
+  sizeBytes?: number;
+}
+
+export interface BackendProject {
+  _id: string;
+  userId: string;
   projectName: string;
+  inputVideo: ProjectInputVideo;
   processingMode: ProcessingMode;
   status: ProjectStatus;
   progress: number;
-  currentStage: string;
-  createdAt: string;
-  videoFileName: string;
-  videoDurationSec: number;
   outputFiles: ProjectOutputFile[];
-  errorMessage?: string;
-  isDemo: true;
+  errorMessage: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface ProcessingStage {
-  id: string;
-  label: string;
-  description: string;
-  status: 'pending' | 'active' | 'completed' | 'failed';
+export interface ProcessingJobLog {
+  timestamp: string;
+  level: string;
+  message: string;
+}
+
+export interface BackendProcessingJob {
+  _id?: string;
+  id?: string;
+  projectId: string;
+  userId: string;
+  jobId: string;
+  processingMode: ProcessingMode;
+  currentStage: string;
+  status: JobStatus;
+  progress: number;
+  errorMessage?: string | null;
+  logs?: ProcessingJobLog[];
+  startedAt?: string | null;
+  completedAt?: string | null;
+}
+
+export interface UploadProjectResponse {
+  project: BackendProject;
+  job: BackendProcessingJob;
+}
+
+export interface ProjectListResponse {
+  count: number;
+  projects: BackendProject[];
+}
+
+export interface ProjectDetailResponse {
+  project: BackendProject;
+  latestJob: BackendProcessingJob | null;
+}
+
+export interface DeleteProjectResponse {
+  message: string;
+  deletedProjectId: string;
 }

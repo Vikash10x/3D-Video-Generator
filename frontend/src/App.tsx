@@ -29,10 +29,10 @@ export function App() {
               <Route path="/upload" element={<UploadPage />} />
               <Route
                 path="/processing"
-                element={<Navigate to="/processing/demo-obj-1" replace />}
+                element={<Navigate to="/history" replace />}
               />
               <Route path="/processing/:projectId" element={<ProcessingPage />} />
-              <Route path="/viewer" element={<Navigate to="/viewer/demo-obj-1" replace />} />
+              <Route path="/viewer" element={<Navigate to="/history" replace />} />
               <Route path="/viewer/:projectId" element={<ViewerPage />} />
               <Route path="/history" element={<HistoryPage />} />
             </Route>

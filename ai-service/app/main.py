@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.routers.health import router as health_router
+from app.routers.videos import router as videos_router
 
 settings = get_settings()
 
@@ -31,6 +32,7 @@ app.add_middleware(
 )
 
 app.include_router(health_router)
+app.include_router(videos_router)
 
 
 @app.get("/", tags=["Root"])

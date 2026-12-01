@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   Box,
-  CheckCircle2,
   Film,
   Layers,
+  Loader2,
   Trash2,
   UploadCloud,
 } from 'lucide-react';
-import { DemoDataBanner } from '../components/common/DemoDataBanner';
+import { ApiError } from '../api/client';
+import { uploadProject } from '../api/projects';
 import type { ProcessingMode } from '../types';
 
 const ALLOWED_EXTENSIONS = ['mp4', 'mov', 'avi', 'mkv', 'webm'];
@@ -22,14 +24,16 @@ function formatBytes(bytes: number): string {
 }
 
 export function UploadPage() {
+  const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [projectName, setProjectName] = useState('');
   const [mode, setMode] = useState<ProcessingMode>('object');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [submitNotice, setSubmitNotice] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   useEffect(() => {
     return () => {
@@ -40,26 +44,26 @@ export function UploadPage() {
   }, [previewUrl]);
 
   const validateAndSelectFile = (file: File | null) => {
-    setValidationError(null);
-    setSubmitNotice(null);
+    if (uploading) return;
+    setErrorMessage(null);
 
     if (!file) return;
 
     const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
-      setValidationError(
+      setErrorMessage(
         `Unsupported format ".${ext || 'unknown'}". Allowed formats: ${ALLOWED_EXTENSIONS.map((e) => e.toUpperCase()).join(', ')}.`
       );
       return;
     }
 
     if (file.size === 0) {
-      setValidationError('Selected video file is empty.');
+      setErrorMessage('Selected video file is empty.');
       return;
     }
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
-      setValidationError(
+      setErrorMessage(
         `File size (${formatBytes(file.size)}) exceeds the 500 MB upload limit.`
       );
       return;
@@ -80,27 +84,59 @@ export function UploadPage() {
   };
 
   const clearSelectedFile = () => {
+    if (uploading) return;
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
     }
     setSelectedFile(null);
     setPreviewUrl(null);
-    setValidationError(null);
-    setSubmitNotice(null);
+    setErrorMessage(null);
+    setUploadProgress(0);
     if (inputRef.current) {
       inputRef.current.value = '';
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploading) return;
+    setErrorMessage(null);
+
     if (!selectedFile) {
-      setValidationError('Please select a valid video file first.');
+      setErrorMessage('Please select a valid video file first.');
       return;
     }
-    setSubmitNotice(
-      `Local validation passed for "${selectedFile.name}" (${mode === 'object' ? 'Object Mode' : 'Scene Mode'}). Actual backend upload & storage will be implemented in Phase 5.`
-    );
+
+    const trimmedName = projectName.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 160) {
+      setErrorMessage('Project name must be between 2 and 160 characters.');
+      return;
+    }
+
+    setUploading(true);
+    setUploadProgress(0);
+
+    try {
+      const response = await uploadProject({
+        video: selectedFile,
+        projectName: trimmedName,
+        processingMode: mode,
+        onProgress: (percent) => setUploadProgress(percent),
+      });
+
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+
+      navigate(`/processing/${response.project._id}`, { replace: true });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setErrorMessage(err.message);
+      } else {
+        setErrorMessage('Upload failed. Please verify the backend is running.');
+      }
+      setUploading(false);
+    }
   };
 
   return (
@@ -108,15 +144,11 @@ export function UploadPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-white">Upload Video</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Select a video file, validate format &amp; size locally, and choose a 3D reconstruction
-          mode.
+          Upload a video to MongoDB &amp; persistent storage, then inspect its queued job status.
         </p>
       </div>
 
-      <DemoDataBanner message="Phase 3 Local Preview Only: Drag-and-drop, file validation, and video playback run locally in your browser. Backend upload and job creation will be wired in Phase 5." />
-
-      <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-3">
-        {/* Left 2 columns: File picker + Mode selector */}
+      <form onSubmit={(e) => void handleSubmit(e)} className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {/* Project Name */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
@@ -126,10 +158,11 @@ export function UploadPage() {
             <input
               id="projectName"
               type="text"
+              disabled={uploading}
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
               placeholder="e.g., Vintage Sneaker Scan or Living Room Walkthrough"
-              className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+              className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none disabled:opacity-60"
             />
           </div>
 
@@ -143,8 +176,9 @@ export function UploadPage() {
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <button
                 type="button"
+                disabled={uploading}
                 onClick={() => setMode('object')}
-                className={`flex flex-col items-start rounded-xl border p-4 text-left transition ${
+                className={`flex flex-col items-start rounded-xl border p-4 text-left transition disabled:opacity-60 ${
                   mode === 'object'
                     ? 'border-indigo-500 bg-indigo-500/15'
                     : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
@@ -165,8 +199,9 @@ export function UploadPage() {
 
               <button
                 type="button"
+                disabled={uploading}
                 onClick={() => setMode('scene')}
-                className={`flex flex-col items-start rounded-xl border p-4 text-left transition ${
+                className={`flex flex-col items-start rounded-xl border p-4 text-left transition disabled:opacity-60 ${
                   mode === 'scene'
                     ? 'border-purple-500 bg-purple-500/15'
                     : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
@@ -192,6 +227,7 @@ export function UploadPage() {
             <input
               ref={inputRef}
               type="file"
+              disabled={uploading}
               accept=".mp4,.mov,.avi,.mkv,.webm,video/*"
               onChange={(e) => validateAndSelectFile(e.target.files?.[0] ?? null)}
               className="hidden"
@@ -200,7 +236,7 @@ export function UploadPage() {
             <div
               onDragOver={(e) => {
                 e.preventDefault();
-                setIsDragging(true);
+                if (!uploading) setIsDragging(true);
               }}
               onDragLeave={() => setIsDragging(false)}
               onDrop={(e) => {
@@ -223,17 +259,18 @@ export function UploadPage() {
               </p>
               <button
                 type="button"
+                disabled={uploading}
                 onClick={() => inputRef.current?.click()}
-                className="mt-4 rounded-lg bg-slate-800 px-4 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+                className="mt-4 rounded-lg bg-slate-800 px-4 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
               >
                 Browse Files
               </button>
             </div>
 
-            {validationError && (
+            {errorMessage && (
               <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-                <span>{validationError}</span>
+                <span>{errorMessage}</span>
               </div>
             )}
 
@@ -247,8 +284,9 @@ export function UploadPage() {
                   </div>
                   <button
                     type="button"
+                    disabled={uploading}
                     onClick={clearSelectedFile}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-rose-300 hover:bg-rose-500/10"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-rose-300 hover:bg-rose-500/10 disabled:opacity-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Remove
@@ -262,27 +300,44 @@ export function UploadPage() {
                 />
               </div>
             )}
-          </div>
 
-          {submitNotice && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-200">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-              <span>{submitNotice}</span>
-            </div>
-          )}
+            {uploading && (
+              <div className="mt-4 rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4">
+                <div className="flex items-center justify-between text-xs text-indigo-200">
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Uploading video to server...
+                  </span>
+                  <span className="font-mono font-semibold">{uploadProgress}%</span>
+                </div>
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                  <div
+                    className="h-full rounded-full bg-indigo-500 transition-all"
+                    style={{ width: `${uploadProgress}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
 
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={!selectedFile}
-              className="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={!selectedFile || uploading}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Validate &amp; Prepare Upload
+              {uploading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Uploading ({uploadProgress}%)
+                </>
+              ) : (
+                'Upload & Create Project'
+              )}
             </button>
           </div>
         </div>
 
-        {/* Right column: Requirements & Guidance */}
         <aside className="space-y-4">
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-semibold text-white">Video Requirements</h3>

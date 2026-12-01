@@ -3,8 +3,6 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Box,
-  Cpu,
-  Eye,
   History,
   LayoutDashboard,
   LogOut,
@@ -23,8 +21,6 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/upload', label: 'New Upload', icon: Upload },
-  { to: '/processing/demo-obj-1', label: 'Processing', icon: Cpu },
-  { to: '/viewer/demo-obj-1', label: '3D Viewer', icon: Eye },
   { to: '/history', label: 'Project History', icon: History },
 ];
 

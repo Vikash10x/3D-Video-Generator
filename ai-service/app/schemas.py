@@ -1,13 +1,47 @@
-"""Pydantic schemas for AI processing jobs and health responses."""
+"""Pydantic schemas for AI processing jobs, video inspection, and health responses."""
 
+from datetime import datetime
 from enum import Enum
 from typing import Dict, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ProcessingMode(str, Enum):
     OBJECT = "object"
     SCENE = "scene"
+
+
+class JobStatus(str, Enum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+class JobStage(str, Enum):
+    QUEUED = "queued"
+    VALIDATING = "validating"
+    EXTRACTING_FRAMES = "extracting_frames"
+    RECONSTRUCTING = "reconstructing"
+    GENERATING_OUTPUT = "generating_output"
+    COMPLETED = "completed"
+
+
+class JobRecord(BaseModel):
+    job_id: str
+    project_id: Optional[str] = None
+    user_id: Optional[str] = None
+    processing_mode: ProcessingMode
+    input_video_ref: str
+    status: JobStatus = JobStatus.QUEUED
+    current_stage: JobStage = JobStage.QUEUED
+    progress: int = Field(default=0, ge=0, le=100)
+    created_at: datetime
+    started_at: Optional[datetime] = None
+    completed_at: Optional[datetime] = None
+    error_message: Optional[str] = None
+    cancel_requested: bool = False
 
 
 class DependencyStatus(BaseModel):
@@ -24,3 +58,35 @@ class HealthResponse(BaseModel):
     gpu_enabled: bool
     dependencies: Dict[str, DependencyStatus]
     pipelines: Dict[str, str]
+
+
+class VideoInspectRequest(BaseModel):
+    file_path: str = Field(
+        ...,
+        min_length=1,
+        max_length=512,
+        description="Relative video path inside configured upload storage (e.g. uploads/video.mp4).",
+    )
+
+
+class AudioStreamInfo(BaseModel):
+    codec: str
+    sample_rate: Optional[int] = None
+    channels: Optional[int] = None
+
+
+class VideoMetadata(BaseModel):
+    codec: str
+    width: int
+    height: int
+    fps: float
+    duration_seconds: float
+    size_bytes: int
+    pixel_format: Optional[str] = None
+    audio: Optional[AudioStreamInfo] = None
+
+
+class VideoInspectResponse(BaseModel):
+    valid: bool
+    file_ref: str
+    metadata: VideoMetadata
