@@ -1,0 +1,43 @@
+# Environment variables (never commit real secrets)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python virtual environments & caches
+.venv/
+venv/
+env/
+ai-engine/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node.js & Frontend builds
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+pnpm-debug.log*
+
+# Persistent local storage (keep directory structure via .gitkeep)
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/jobs/*
+!storage/jobs/.gitkeep
+storage/outputs/*
+!storage/outputs/.gitkeep
+
+# Sample videos (large binary files)
+samples/*.mp4
+samples/*.mov
+samples/*.avi
+samples/*.mkv
+samples/*.webm
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db

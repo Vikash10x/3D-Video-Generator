@@ -1,0 +1,42 @@
+# ============================================================
+# Video2Reality AI — Python 3.11 AI Service Dependencies
+# Compatible with CPU-only environment (no CUDA required)
+# ============================================================
+
+# --- Web Framework ---
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.12
+pydantic==2.9.2
+pydantic-settings==2.6.1
+
+# --- HTTP Client (async) ---
+httpx==0.27.2
+
+# --- Video Processing ---
+ffmpeg-python==0.2.0
+
+# --- Image Processing ---
+Pillow==10.4.0
+
+# --- Numerical Computing ---
+numpy==1.26.4
+
+# --- 3D Processing (CPU-compatible) ---
+open3d==0.18.0
+scipy==1.13.1
+
+# --- Background Job Queue ---
+celery==5.4.0
+redis==5.2.0
+
+# --- Utilities ---
+python-dotenv==1.0.1
+loguru==0.7.2
+aiofiles==24.1.0
+psutil==6.1.0
+
+# --- Development / Testing ---
+pytest==8.3.3
+pytest-asyncio==0.24.0
+httpx==0.27.2
