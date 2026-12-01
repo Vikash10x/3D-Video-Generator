@@ -93,6 +93,7 @@ class JobManager:
 
         with self._lock:
             self._jobs[jid] = record
+            initial_snapshot = record.model_copy(deep=True)
             future = self._executor.submit(self._run_job, jid, worker_fn)
             self._futures[jid] = future
 
@@ -102,7 +103,7 @@ class JobManager:
             processing_mode.value,
             input_video_ref,
         )
-        return record.model_copy(deep=True)
+        return initial_snapshot
 
     def get_job(self, job_id: str) -> Optional[JobRecord]:
         with self._lock:

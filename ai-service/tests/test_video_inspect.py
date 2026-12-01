@@ -245,11 +245,16 @@ class TestVideoInspection(unittest.TestCase):
             upload_dir=self.upload_dir,
             jobs_dir=self.jobs_dir,
             output_dir=self.outputs_dir,
-            max_upload_size_mb=0,
+            max_upload_size_mb=1,
         )
+        fake_stat = MagicMock()
+        fake_stat.st_size = 2 * 1024 * 1024
+        fake_stat.st_mode = self.valid_mp4.stat().st_mode
+
         with (
             patch("app.utils.internal_auth.get_settings", return_value=tiny_limit_settings),
             patch("app.routers.videos.get_settings", return_value=tiny_limit_settings),
+            patch("pathlib.Path.stat", return_value=fake_stat),
         ):
             r = self.client.post(
                 "/videos/inspect",

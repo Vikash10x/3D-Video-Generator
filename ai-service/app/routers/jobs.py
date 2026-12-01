@@ -88,9 +88,9 @@ async def _enqueue_pipeline_job(
         ) from exc
 
     worker_fn = (
-        (lambda ctx: run_object_pipeline(ctx, safe_video_path, workspace_dir))
+        (lambda ctx: run_object_pipeline(ctx, safe_video_path, workspace_dir, settings=settings))
         if mode == ProcessingMode.OBJECT
-        else (lambda ctx: run_scene_pipeline(ctx, safe_video_path, workspace_dir))
+        else (lambda ctx: run_scene_pipeline(ctx, safe_video_path, workspace_dir, settings=settings))
     )
 
     record = manager.submit_job(

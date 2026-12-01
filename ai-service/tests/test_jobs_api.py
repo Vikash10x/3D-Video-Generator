@@ -77,6 +77,8 @@ class TestJobsApi(unittest.TestCase):
         with (
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
+            patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             while time.monotonic() < deadline:
                 r = self.client.get(f"/jobs/{job_id}", headers=self._headers())
@@ -104,6 +106,8 @@ class TestJobsApi(unittest.TestCase):
         with (
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
+            patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             # Path traversal
             r_trav = self.client.post(
@@ -133,6 +137,8 @@ class TestJobsApi(unittest.TestCase):
         with (
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
+            patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             r_obj = self.client.post(
                 "/process/object",
@@ -171,6 +177,8 @@ class TestJobsApi(unittest.TestCase):
         with (
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
+            patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             self.assertEqual(
                 self.client.get("/jobs/job_does_not_exist", headers=self._headers()).status_code,
@@ -189,7 +197,7 @@ class TestJobsApi(unittest.TestCase):
         stage1_hit = threading.Event()
         release_worker = threading.Event()
 
-        def slow_object_worker(ctx: JobContext, _vp: Path, _ws: Path) -> None:
+        def slow_object_worker(ctx: JobContext, _vp: Path, _ws: Path, **_kwargs) -> None:
             ctx.update_stage(JobStage.VALIDATING, 20)
             stage1_hit.set()
             release_worker.wait(timeout=3.0)
@@ -236,6 +244,8 @@ class TestJobsApi(unittest.TestCase):
         with (
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
+            patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             r3 = self.client.post(
                 "/process/object",
@@ -250,6 +260,8 @@ class TestJobsApi(unittest.TestCase):
         with (
             patch("app.utils.internal_auth.get_settings", return_value=self.settings),
             patch("app.routers.jobs.get_settings", return_value=self.settings),
+            patch("app.pipelines.object_mesh.run_colmap_sfm"),
+            patch("app.pipelines.scene_splat.run_colmap_sfm"),
         ):
             c3 = self.client.post(f"/jobs/{job3_id}/cancel", headers=self._headers())
             self.assertEqual(c3.status_code, 200)
