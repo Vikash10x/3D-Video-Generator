@@ -17,7 +17,8 @@ export type ProjectStatus =
   | 'queued'
   | 'processing'
   | 'completed'
-  | 'failed';
+  | 'failed'
+  | 'cancelled';
 
 export type JobStatus =
   | 'queued'
@@ -65,7 +66,10 @@ export interface ProjectInputVideo {
 export interface ProjectOutputFile {
   format: string;
   fileName: string;
+  relativePath?: string;
   sizeBytes?: number;
+  vertexColored?: boolean;
+  uvTextured?: boolean;
 }
 
 export interface BackendProject {
@@ -94,6 +98,8 @@ export interface BackendProcessingJob {
   projectId: string;
   userId: string;
   jobId: string;
+  aiJobId?: string | null;
+  cancelRequested?: boolean;
   processingMode: ProcessingMode;
   currentStage: string;
   status: JobStatus;
@@ -122,4 +128,19 @@ export interface ProjectDetailResponse {
 export interface DeleteProjectResponse {
   message: string;
   deletedProjectId: string;
+}
+
+export interface StartProjectResponse {
+  project: BackendProject;
+  job: BackendProcessingJob;
+  aiService?: {
+    jobId: string;
+    status: string;
+    message?: string;
+  };
+}
+
+export interface CancelProjectResponse {
+  project: BackendProject;
+  job: BackendProcessingJob;
 }

@@ -1,7 +1,7 @@
 const TOKEN_STORAGE_KEY = 'v2r_auth_token';
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '/api';
+  import.meta.env?.VITE_API_BASE_URL?.replace(/\/$/, '') || '/api';
 
 export class ApiError extends Error {
   status: number;

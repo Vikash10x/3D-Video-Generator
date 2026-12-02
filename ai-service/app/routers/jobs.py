@@ -110,8 +110,9 @@ async def _enqueue_pipeline_job(
         progress=record.progress,
         workspace_ref=f"jobs/{record.job_id}",
         message=(
-            f"{mode.value.capitalize()} job queued (Phase 6 placeholder stages; "
-            "3D reconstruction not implemented yet)."
+            "Object mesh reconstruction job queued."
+            if mode == ProcessingMode.OBJECT
+            else "Scene job queued (COLMAP SfM active; Gaussian Splatting planned for Phase 9)."
         ),
         created_at=record.created_at,
     )

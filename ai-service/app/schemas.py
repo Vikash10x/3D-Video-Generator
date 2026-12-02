@@ -2,7 +2,7 @@
 
 from datetime import datetime
 from enum import Enum
-from typing import Dict, Optional
+from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
 
@@ -42,6 +42,7 @@ class JobRecord(BaseModel):
     completed_at: Optional[datetime] = None
     error_message: Optional[str] = None
     cancel_requested: bool = False
+    output_files: List[Dict[str, Any]] = Field(default_factory=list)
 
 
 class DependencyStatus(BaseModel):

@@ -209,11 +209,13 @@ class JobManager:
 
         ctx = JobContext(self, job_id)
         try:
-            worker_fn(ctx)
+            result = worker_fn(ctx)
             ctx.raise_if_cancelled()
 
             with self._lock:
                 rec = self._jobs[job_id]
+                if isinstance(result, dict) and isinstance(result.get("output_files"), list):
+                    rec.output_files = result["output_files"]
                 rec.status = JobStatus.COMPLETED
                 rec.current_stage = JobStage.COMPLETED
                 rec.progress = 100
@@ -263,6 +265,7 @@ class JobManager:
             "current_stage": record.current_stage.value,
             "progress": record.progress,
             "error_message": record.error_message,
+            "output_files": record.output_files,
         }
 
         try:

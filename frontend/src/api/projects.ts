@@ -1,11 +1,13 @@
 import { API_BASE_URL, ApiError, apiRequest, getStoredToken } from './client';
 import type {
   BackendProject,
+  CancelProjectResponse,
   DeleteProjectResponse,
   ProcessingMode,
   ProjectDetailResponse,
   ProjectListResponse,
   ProjectStatus,
+  StartProjectResponse,
   UploadProjectResponse,
 } from '../types';
 
@@ -131,6 +133,24 @@ export async function updateProject(
 export async function deleteProject(id: string): Promise<DeleteProjectResponse> {
   return apiRequest<DeleteProjectResponse>(`/projects/${encodeURIComponent(id)}`, {
     method: 'DELETE',
+    auth: true,
+  });
+}
+
+export async function startProject(
+  id: string,
+  signal?: AbortSignal
+): Promise<StartProjectResponse> {
+  return apiRequest<StartProjectResponse>(`/projects/${encodeURIComponent(id)}/start`, {
+    method: 'POST',
+    auth: true,
+    signal,
+  });
+}
+
+export async function cancelProject(id: string): Promise<CancelProjectResponse> {
+  return apiRequest<CancelProjectResponse>(`/projects/${encodeURIComponent(id)}/cancel`, {
+    method: 'POST',
     auth: true,
   });
 }

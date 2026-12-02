@@ -18,6 +18,15 @@ const processingJobSchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
+  aiJobId: {
+    type: String,
+    default: null,
+    index: true,
+  },
+  cancelRequested: {
+    type: Boolean,
+    default: false,
+  },
   processingMode: {
     type: String,
     enum: ['object', 'scene'],

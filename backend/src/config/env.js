@@ -17,6 +17,8 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173',
   aiServiceUrl: (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''),
+  aiServiceInternalToken: (process.env.AI_SERVICE_INTERNAL_TOKEN || '').trim(),
+  aiServiceTimeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS || 15000),
   uploadDir: process.env.UPLOAD_DIR || '../storage/uploads',
   jobsDir: process.env.JOBS_DIR || '../storage/jobs',
   outputDir: process.env.OUTPUT_DIR || '../storage/outputs',

@@ -29,7 +29,7 @@ const projectSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['uploaded', 'queued', 'processing', 'completed', 'failed'],
+      enum: ['uploaded', 'queued', 'processing', 'completed', 'failed', 'cancelled'],
       default: 'uploaded',
       index: true,
     },
@@ -43,7 +43,10 @@ const projectSchema = new mongoose.Schema(
       {
         format: { type: String }, // e.g., glb, obj, ply, splat
         fileName: { type: String },
+        relativePath: { type: String },
         sizeBytes: { type: Number },
+        vertexColored: { type: Boolean },
+        uvTextured: { type: Boolean },
       },
     ],
     errorMessage: {
